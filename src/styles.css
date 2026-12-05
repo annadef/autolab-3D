@@ -1,3 +1,44 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
 
-@import 'tailwindcss';
+@theme {
+
+    /* Main palette */
+
+    --color-background: #242629;
+    --color-surface: #303236;
+    --color-accent: #C5B79C;
+    --color-primary: #F4F3EF;
+    --color-secondary: #B5B7BA;
+    --color-border: #424549;
+
+
+    /* Light interface */
+
+    --color-ivory: #F4F3EF;
+    --color-stone: #E7E5DF;
+    --color-muted: #696B6D;
+    --color-outline: #D5D4CE;
+
+
+    /* Titanium Glass */
+
+    --color-titanium: #C2C5C7;
+    --color-titanium-light: #E2E5E7;
+    --color-titanium-dark: #969CA2;
+
+    --color-titanium-text: #242629;
+    --color-titanium-muted: #4B5156;
+
+
+    /* Scene typography */
+
+    --color-scene-text: #242629;
+    --color-scene-muted: #383C40;
+
+
+    /* Typography */
+
+    --font-display: "Space Grotesk", sans-serif;
+    --font-body: "Inter", sans-serif;
+
+}

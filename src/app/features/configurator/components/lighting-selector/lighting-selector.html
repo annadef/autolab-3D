@@ -1,0 +1,169 @@
+<app-customization-carousel [slideCount]="3" desktopColumns="lg:grid-cols-[20fr_55fr_25fr]"
+    ariaLabel="Lighting customization">
+
+    <section
+        class="flex min-w-0 flex-col gap-2 md:gap-3 rounded-xl md:rounded-2xl border border-white/60 bg-ivory/90 px-3 py-2.5 md:px-4 md:py-3 text-background shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
+
+        <header class="flex min-h-9 md:min-h-8 shrink-0 items-center justify-between gap-2">
+            <h2 class="font-display font-semibold text-sm md:text-base leading-none tracking-tight">
+                Underglow
+            </h2>
+
+            <button type="button" (click)="reset()" [disabled]="isDefault()" aria-label="Reset lighting configuration"
+                title="Reset lighting configuration"
+                class="flex size-9 md:size-8 shrink-0 items-center justify-center rounded-lg border border-background/10 text-background transition-[background-color,color,border-color,scale,opacity] duration-200 ease-out enabled:hover:border-background enabled:hover:bg-background enabled:hover:text-primary enabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background motion-reduce:transition-none motion-reduce:active:scale-100">
+                <svg lucideRotateCcw [size]="16" [strokeWidth]="1.8" aria-hidden="true"></svg>
+            </button>
+        </header>
+
+        <div class="grid grid-cols-2 flex-1 sm:flex-none items-stretch gap-1.5 sm:gap-2">
+
+            <button type="button" (click)="setEnabled(false)" [attr.aria-pressed]="!isEnabled()"
+                class="group relative flex min-w-0 flex-col rounded-lg border border-transparent p-0.5 transition-[background-color,scale] duration-200 ease-out active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background motion-reduce:transition-none motion-reduce:active:scale-100"
+                [class]="!isEnabled() ? '' : 'hover:bg-background/5'">
+                <span
+                    class="flex w-full min-h-11 flex-1 sm:flex-none sm:h-12 xl:h-14 flex-col items-center justify-center gap-2 sm:gap-1.5 rounded-md transition-[background-color,color] duration-200 ease-out motion-reduce:transition-none"
+                    [class]="!isEnabled() ? 'bg-background text-primary' : 'bg-stone/50 text-background'">
+
+                    <svg lucideLightbulbOff [strokeWidth]="1.8"
+                        class="size-7 sm:size-4 shrink-0 transition-colors duration-200 ease-out motion-reduce:transition-none"
+                        [class]="!isEnabled() ? 'text-primary' : 'text-muted'" aria-hidden="true"></svg>
+
+                    <span class="text-sm sm:text-[10px] md:text-xs font-medium leading-none"> Off </span>
+                </span>
+            </button>
+
+            <button type="button" (click)="setEnabled(true)" [attr.aria-pressed]="isEnabled()"
+                class="group relative flex min-w-0 flex-col rounded-lg border border-transparent p-0.5 transition-[background-color,scale] duration-200 ease-out active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background motion-reduce:transition-none motion-reduce:active:scale-100"
+                [class]="isEnabled() ? '' : 'hover:bg-background/5'">
+                <span
+                    class="flex w-full min-h-11 flex-1 sm:flex-none sm:h-12 xl:h-14 flex-col items-center justify-center gap-2 sm:gap-1.5 rounded-md transition-[background-color,color] duration-200 ease-out motion-reduce:transition-none"
+                    [class]="isEnabled() ? 'bg-background text-primary' : 'bg-stone/50 text-background'">
+
+                    <svg lucideLightbulb [strokeWidth]="1.8"
+                        class="size-7 sm:size-4 shrink-0 transition-colors duration-200 ease-out motion-reduce:transition-none"
+                        [class]="!isEnabled() ? 'text-muted' : 'text-primary'" aria-hidden="true"></svg>
+
+                    <span class="text-sm sm:text-[10px] md:text-xs font-medium leading-none"> On </span>
+                </span>
+            </button>
+        </div>
+
+        <footer
+            class="mt-auto flex min-h-7 shrink-0 items-center justify-between gap-2 border-t border-background/10 pt-2">
+            <span class="text-[10px] md:text-xs font-medium leading-none"> Lighting status </span>
+
+            <div class="flex shrink-0 items-center gap-1.5">
+                <span class="text-[10px] md:text-xs leading-none text-muted">
+                    {{ isEnabled() ? 'Enabled' : 'Disabled' }}
+                </span>
+            </div>
+        </footer>
+    </section>
+
+    <section
+        class="flex min-w-0 flex-col gap-2 md:gap-3 rounded-xl md:rounded-2xl border border-white/60 bg-ivory/90 px-3 py-2.5 md:px-4 md:py-3 text-background shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
+
+        <header class="flex min-h-9 md:min-h-8 shrink-0 items-center justify-between gap-2">
+            <h2 class="font-display font-semibold text-sm md:text-base leading-none tracking-tight">
+                LED Color
+            </h2>
+        </header>
+
+        <div class="grid grid-cols-4 gap-1.5 sm:gap-2 sm:grid-cols-8 transition-opacity duration-200 ease-out motion-reduce:transition-none"
+            [class.opacity-40]="!isEnabled()">
+            @for (color of colors; track color.hex) {
+            <button type="button" (click)="selectColor(color.hex)" [disabled]="!isEnabled()"
+                [attr.aria-label]="color.name" [attr.aria-pressed]="selectedColor().hex === color.hex"
+                [attr.title]="color.name"
+                class="group relative min-w-0 rounded-lg border border-transparent p-0.5 transition-[background-color,scale] duration-200 ease-out enabled:active:scale-95 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background motion-reduce:transition-none motion-reduce:enabled:active:scale-100"
+                [class]="selectedColor().hex === color.hex ? '' : 'enabled:hover:bg-background/5'">
+
+                <span
+                    class="relative block w-full h-11 sm:h-12 xl:h-14 overflow-hidden rounded-md border border-black/10"
+                    [style.background-color]="color.hex">
+
+                    <span class="absolute inset-0 bg-linear-to-br from-white/35 via-transparent to-black/20"
+                        aria-hidden="true"></span>
+
+                    <span class="absolute inset-x-2 top-1/2 h-1 -translate-y-1/2 rounded-full bg-white/70 blur-[1px]"
+                        aria-hidden="true"></span>
+
+                    @if (selectedColor().hex === color.hex) {
+                    <span
+                        class="absolute bottom-1 right-1 flex size-5 items-center justify-center rounded-full bg-ivory text-background shadow-sm"
+                        aria-hidden="true">
+                        <svg lucideCheck [size]="13" [strokeWidth]="1.8"></svg>
+                    </span>
+                    }
+                </span>
+            </button>
+            }
+        </div>
+
+        <footer
+            class="mt-auto flex min-h-7 shrink-0 items-center justify-between gap-2 border-t border-background/10 pt-2">
+            <div class="flex min-w-0 items-center gap-2">
+                <span class="size-2.5 shrink-0 rounded-full border border-black/10"
+                    [style.background-color]="selectedColor().hex" aria-hidden="true"></span>
+
+                <span class="truncate text-[10px] md:text-xs font-medium leading-none">
+                    {{ selectedColor().name }}
+                </span>
+            </div>
+
+            <span class="shrink-0 text-[10px] md:text-xs font-medium leading-none tabular-nums text-muted">
+                {{ selectedColorIndex() }} /
+                {{ colors.length.toString().padStart(2, '0') }}
+            </span>
+        </footer>
+    </section>
+
+    <section
+        class="flex min-w-0 flex-col gap-2 md:gap-3 rounded-xl md:rounded-2xl border border-white/60 bg-ivory/90 px-3 py-2.5 md:px-4 md:py-3 text-background shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
+
+        <header class="flex min-h-9 md:min-h-8 shrink-0 items-center justify-between gap-2">
+            <h2 class="font-display font-semibold text-sm md:text-base leading-none tracking-tight">
+                Intensity
+            </h2>
+        </header>
+
+        <div class="flex flex-col flex-1 sm:flex-none rounded-lg border border-transparent p-0.5 transition-opacity duration-200 ease-out motion-reduce:transition-none"
+            [class.opacity-40]="!isEnabled()">
+            <div
+                class="flex w-full min-h-11 flex-1 sm:flex-none sm:h-12 xl:h-14 flex-col justify-center gap-2 sm:gap-1">
+
+                <div class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-md bg-background"
+                    aria-hidden="true">
+
+                    <span
+                        class="absolute inset-x-4 top-1/2 -translate-y-1/2 h-8 sm:h-4 rounded-full blur-lg sm:blur-md transition-[background-color,opacity] duration-200 ease-out motion-reduce:transition-none"
+                        [style.background-color]="selectedColor().hex"
+                        [style.opacity]="isEnabled() ? intensity() / 100 : 0"></span>
+
+                    <span
+                        class="relative h-1.5 sm:h-0.75 w-3/4 rounded-full transition-[background-color,opacity] duration-200 ease-out motion-reduce:transition-none"
+                        [style.background-color]="selectedColor().hex"
+                        [style.opacity]="isEnabled() ? intensity() / 100 : 0"></span>
+                </div>
+
+                <input type="range" min="0" max="100" step="5" [value]="intensity()" [disabled]="!isEnabled()"
+                    (input)="setIntensity($event)" aria-label="LED lighting intensity"
+                    [attr.aria-valuetext]="intensity() + '%'"
+                    class="h-8 sm:h-6 w-full min-w-0 shrink-0 touch-none cursor-pointer accent-background rounded-lg disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background" />
+            </div>
+        </div>
+
+        <footer
+            class="mt-auto flex min-h-7 shrink-0 items-center justify-between gap-2 border-t border-background/10 pt-2">
+            <span class="text-[10px] md:text-xs font-medium leading-none tabular-nums">
+                {{ intensity() }}%
+            </span>
+
+            <span class="shrink-0 text-[10px] md:text-xs leading-none text-muted">
+                @if (!isEnabled() || intensity() === 0) {
+                No output
+                } @else if (intensity() <= 30) { Low } @else if (intensity() <=65) { Medium } @else { High } </span>
+        </footer>
+    </section>
+</app-customization-carousel>

@@ -1,0 +1,118 @@
+<button type="button" [disabled]="disabled() || isCapturing()" [attr.aria-busy]="isCapturing()"
+    (click)="captureScreenshot()" class="
+        flex w-full min-h-11
+        items-center justify-center
+        gap-2 md:gap-3
+        md:w-auto
+        rounded-xl
+        border border-white/10
+        bg-background text-primary
+        px-4 py-3
+        md:px-5 md:py-3.5
+        shadow-[0_4px_16px_rgba(0,0,0,0.12)]
+        transition-[background-color,scale,opacity]
+        duration-200 ease-out
+        enabled:hover:bg-surface
+        md:enabled:hover:scale-105
+        enabled:active:scale-95
+        disabled:opacity-50
+        disabled:cursor-not-allowed
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+        focus-visible:outline-background
+        motion-reduce:transition-none
+        motion-reduce:enabled:hover:scale-100
+        motion-reduce:enabled:active:scale-100
+    ">
+
+    <!-- ==================================================
+         BUTTON ICON
+         ================================================== -->
+
+    <span class="
+            flex size-4 md:size-5
+            shrink-0 items-center justify-center
+        " aria-hidden="true">
+
+        @switch (state()) {
+
+        <!-- Capturing -->
+
+        @case ('loading') {
+
+        <span class="
+                        size-4 md:size-5
+                        rounded-full
+                        border-2
+                        border-primary/30
+                        border-t-primary
+                        animate-spin
+                        motion-reduce:animate-none
+                    "></span>
+
+        }
+
+
+        <!-- Capture Success -->
+
+        @case ('success') {
+
+        <svg lucideCheck [size]="20" [strokeWidth]="1.8" class="size-4 md:size-5"></svg>
+
+        }
+
+
+        <!-- Capture Error -->
+
+        @case ('error') {
+
+        <svg lucideCircleAlert [size]="20" [strokeWidth]="1.8" class="size-4 md:size-5"></svg>
+
+        }
+
+
+        <!-- Default State -->
+
+        @default {
+
+        <svg lucideCamera [size]="20" [strokeWidth]="1.8" class="size-4 md:size-5"></svg>
+
+        }
+
+        }
+
+    </span>
+
+
+    <!-- ==================================================
+         BUTTON LABEL
+         ================================================== -->
+
+    <span class="
+            grid
+            text-xs md:text-sm
+            font-medium
+            whitespace-nowrap
+            text-center
+        ">
+
+        <!-- Reserve Label Width -->
+
+        <span class="invisible col-start-1 row-start-1" aria-hidden="true">
+            Capture Screenshot
+        </span>
+
+        <span class="invisible col-start-1 row-start-1" aria-hidden="true">
+            Screenshot Captured
+        </span>
+
+
+        <!-- Current Label -->
+
+        <span class="col-start-1 row-start-1" aria-live="polite">
+            {{ label() }}
+        </span>
+
+    </span>
+
+</button>

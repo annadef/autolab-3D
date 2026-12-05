@@ -1,0 +1,30 @@
+<section id="configurator-panel" aria-label="Customization options"
+       class="block w-full min-w-0 max-h-[50dvh] sm:max-h-[45dvh] overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:max-h-[45dvh] lg:overflow-y-auto">
+
+       <div class="block w-full min-w-0 transition-opacity ease-out motion-reduce:transition-none"
+              [class]="ui.isContentVisible() ? 'opacity-100 duration-200' : 'opacity-0 duration-100'"
+              [attr.inert]="!ui.isContentVisible() ? '' : null">
+              @switch (ui.renderedCategory()) {
+
+              @case ('paint') {
+              <app-paint-selector class="block w-full min-w-0"></app-paint-selector>
+              }
+
+              @case ('wheels') {
+              <app-wheel-selector class="block w-full min-w-0"></app-wheel-selector>
+              }
+
+              @case ('lighting') {
+              <app-lighting-selector class="block w-full min-w-0"></app-lighting-selector>
+              }
+
+              @case ('window-tint') {
+              <app-window-tint-selector class="block w-full min-w-0"></app-window-tint-selector>
+              }
+
+              @case ('decals') {
+              <app-decal-selector class="block w-full min-w-0"></app-decal-selector>
+              }
+              }
+       </div>
+</section>

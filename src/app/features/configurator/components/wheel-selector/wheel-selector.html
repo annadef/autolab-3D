@@ -1,0 +1,417 @@
+<app-customization-carousel [slideCount]="2" desktopColumns="lg:grid-cols-[65fr_35fr]" ariaLabel="Wheel customization">
+
+    <!-- ==================================================
+         WHEEL COLOR
+         ================================================== -->
+
+    <section class="
+        flex min-w-0 flex-col gap-2
+        md:gap-3
+        rounded-xl md:rounded-2xl
+        border border-white/60
+        bg-ivory/90
+        px-3 py-2.5
+        md:px-4 md:py-3
+        text-background
+        shadow-[0_4px_16px_rgba(0,0,0,0.08)]
+    ">
+
+        <!-- Header -->
+
+        <header class="
+            flex min-h-9 md:min-h-8
+            shrink-0
+            items-center justify-between gap-2
+        ">
+
+            <h2 class="
+                font-display font-semibold
+                text-sm md:text-base
+                leading-none tracking-tight
+            ">
+                Wheel Color
+            </h2>
+
+            <button type="button" (click)="reset()" [disabled]="isDefault()" aria-label="Reset wheel configuration"
+                title="Reset wheel configuration" class="
+                    flex size-9 md:size-8
+                    shrink-0 items-center justify-center
+                    rounded-lg
+                    border border-background/10
+                    text-background
+                    transition-[background-color,color,border-color,scale,opacity]
+                    duration-200 ease-out
+                    enabled:hover:border-background
+                    enabled:hover:bg-background
+                    enabled:hover:text-primary
+                    enabled:active:scale-95
+                    disabled:cursor-not-allowed
+                    disabled:opacity-30
+                    focus-visible:outline-2
+                    focus-visible:outline-offset-2
+                    focus-visible:outline-background
+                    motion-reduce:transition-none
+                    motion-reduce:active:scale-100
+                ">
+
+                <svg lucideRotateCcw [size]="16" [strokeWidth]="1.8" aria-hidden="true"></svg>
+
+            </button>
+
+        </header>
+
+
+        <!-- Color Palette -->
+
+        <div class="
+            grid grid-cols-3
+            gap-1.5 sm:gap-2
+            sm:grid-cols-6
+        ">
+
+            @for (color of colors; track color.name) {
+
+            <button type="button" (click)="selectColor(color.hex)" [attr.aria-label]="color.name" [attr.aria-pressed]="
+                        selectedColor().hex === color.hex
+                    " [attr.title]="color.name" class="
+                        group relative min-w-0
+                        rounded-lg
+                        border border-transparent
+                        p-0.5
+                        transition-[background-color,scale]
+                        duration-200 ease-out
+                        active:scale-95
+                        focus-visible:outline-2
+                        focus-visible:outline-offset-2
+                        focus-visible:outline-background
+                        motion-reduce:transition-none
+                        motion-reduce:active:scale-100
+                    " [class]="
+                        selectedColor().hex === color.hex
+                            ? ''
+                            : 'hover:bg-background/5'
+                    ">
+
+                <!-- Color Preview -->
+
+                <span class="
+                            relative block w-full
+                            h-11 sm:h-12 xl:h-14
+                            overflow-hidden rounded-md
+                            border border-black/10
+                        " [style.background-color]="color.hex">
+
+                    @if (color.hex === null) {
+
+                    <!-- Original Wheel Color -->
+
+                    <span class="
+                                absolute inset-0
+                                bg-linear-to-br
+                                from-[#E2E5E7]
+                                via-[#969CA2]
+                                to-[#424549]
+                            "></span>
+
+                    <span class="
+                                absolute inset-0
+                                flex items-center justify-center
+                            ">
+
+                        <span class="
+                                    rounded bg-background/70
+                                    px-1.5 py-0.5
+                                    text-[9px] font-medium
+                                    text-primary
+                                ">
+                            OEM
+                        </span>
+
+                    </span>
+
+                    } @else {
+
+                    <!-- Custom Wheel Color -->
+
+                    <span class="
+                                absolute inset-0
+                                bg-linear-to-br
+                                from-white/25
+                                via-transparent
+                                to-black/20
+                            "></span>
+
+                    }
+
+
+                    <!-- Selected Color -->
+
+                    @if (selectedColor().hex === color.hex) {
+
+                    <span class="
+                                    absolute bottom-1 right-1
+                                    flex size-5
+                                    items-center justify-center
+                                    rounded-full bg-ivory
+                                    text-background
+                                    shadow-sm
+                                " aria-hidden="true">
+
+                        <svg lucideCheck [size]="13" [strokeWidth]="1.8"></svg>
+
+                    </span>
+
+                    }
+
+                </span>
+
+            </button>
+
+            }
+
+        </div>
+
+
+        <!-- Selected Color Information -->
+
+        <footer class="
+            mt-auto flex min-h-7
+            shrink-0
+            items-center justify-between gap-2
+            border-t border-background/10
+            pt-2
+        ">
+
+            <div class="flex min-w-0 items-center gap-2">
+
+                <span class="
+                        size-2.5 shrink-0 rounded-full
+                        border border-black/10
+                    " [style.background-color]="
+                        selectedColor().hex ?? '#969CA2'
+                    " aria-hidden="true"></span>
+
+                <span class="
+                    truncate
+                    text-[10px] md:text-xs
+                    font-medium leading-none
+                ">
+                    {{ selectedColor().name }}
+                </span>
+
+            </div>
+
+            <span class="
+                shrink-0
+                text-[10px] md:text-xs
+                font-medium leading-none
+                tabular-nums text-muted
+            ">
+                {{ selectedColorIndex() }} /
+                {{ colors.length.toString().padStart(2, '0') }}
+            </span>
+
+        </footer>
+
+    </section>
+
+
+    <!-- ==================================================
+         WHEEL FINISH
+         ================================================== -->
+
+    <section class="
+        flex min-w-0 flex-col gap-2
+        md:gap-3
+        rounded-xl md:rounded-2xl
+        border border-white/60
+        bg-ivory/90
+        px-3 py-2.5
+        md:px-4 md:py-3
+        text-background
+        shadow-[0_4px_16px_rgba(0,0,0,0.08)]
+    ">
+
+        <!-- Header -->
+
+        <header class="
+            flex min-h-9 md:min-h-8
+            shrink-0
+            items-center justify-between gap-2
+        ">
+
+            <h2 class="
+                font-display font-semibold
+                text-sm md:text-base
+                leading-none tracking-tight
+            ">
+                Wheel Finish
+            </h2>
+
+        </header>
+
+
+        <!-- Finish Options -->
+
+        <div class="
+            grid grid-cols-3
+            flex-1 sm:flex-none
+            items-stretch
+            gap-1.5 sm:gap-2
+        ">
+
+            @for (finish of finishes; track finish.id) {
+
+            <button type="button" (click)="selectFinish(finish.id)" [attr.aria-label]="finish.name" [attr.aria-pressed]="
+                        configuration().wheelFinish === finish.id
+                    " [attr.title]="finish.name" class="
+                        group relative
+                        flex min-w-0 flex-col
+                        rounded-lg
+                        border border-transparent
+                        p-0.5
+                        transition-[background-color,scale]
+                        duration-200 ease-out
+                        active:scale-95
+                        focus-visible:outline-2
+                        focus-visible:outline-offset-2
+                        focus-visible:outline-background
+                        motion-reduce:transition-none
+                        motion-reduce:active:scale-100
+                    " [class]="
+                        configuration().wheelFinish === finish.id
+                            ? ''
+                            : 'hover:bg-background/5'
+                    ">
+
+                <!-- Finish Preview -->
+
+                <span class="
+                            relative block w-full
+                            min-h-11
+                            flex-1 sm:flex-none
+                            sm:h-12 xl:h-14
+                            overflow-hidden rounded-md
+                            border border-black/10
+                        " [style.background-color]="
+                            selectedColor().hex ?? '#969CA2'
+                        ">
+
+                    @switch (finish.id) {
+
+                    <!-- Glossy -->
+
+                    @case ('glossy') {
+
+                    <span class="
+                                    absolute inset-0
+                                    bg-linear-to-br
+                                    from-white/80
+                                    via-transparent
+                                    to-black/40
+                                "></span>
+
+                    <span class="
+                                    absolute -left-4 top-1
+                                    h-3 w-[150%]
+                                    -rotate-25
+                                    bg-white/30 blur-[2px]
+                                "></span>
+
+                    }
+
+
+                    <!-- Satin -->
+
+                    @case ('satin') {
+
+                    <span class="
+                                    absolute inset-0
+                                    bg-linear-to-br
+                                    from-white/35
+                                    via-transparent
+                                    to-black/25
+                                "></span>
+
+                    }
+
+
+                    <!-- Matte -->
+
+                    @case ('matte') {
+
+                    <span class="
+                                    absolute inset-0
+                                    bg-linear-to-br
+                                    from-white/10
+                                    via-transparent
+                                    to-black/10
+                                "></span>
+
+                    }
+
+                    }
+
+
+                    <!-- Selected Finish -->
+
+                    @if (
+                    configuration().wheelFinish === finish.id
+                    ) {
+
+                    <span class="
+                                    absolute bottom-1 right-1
+                                    flex size-5
+                                    items-center justify-center
+                                    rounded-full bg-ivory
+                                    text-background
+                                    shadow-sm
+                                " aria-hidden="true">
+
+                        <svg lucideCheck [size]="13" [strokeWidth]="1.8"></svg>
+
+                    </span>
+
+                    }
+
+                </span>
+
+            </button>
+
+            }
+
+        </div>
+
+
+        <!-- Selected Finish Information -->
+
+        <footer class="
+            mt-auto flex min-h-7
+            shrink-0
+            items-center justify-between gap-2
+            border-t border-background/10
+            pt-2
+        ">
+
+            <span class="
+                shrink-0
+                text-[10px] md:text-xs
+                font-medium leading-none
+            ">
+                {{ selectedFinish()?.name ?? 'Original' }}
+            </span>
+
+            <span class="
+                min-w-0 truncate
+                text-right
+                text-[10px] md:text-xs
+                leading-none text-muted
+            ">
+                {{ selectedFinish()?.description ?? 'Factory finish' }}
+            </span>
+
+        </footer>
+
+    </section>
+
+</app-customization-carousel>

@@ -1,0 +1,201 @@
+<section class="
+        flex w-full min-w-0 flex-col
+        gap-2 md:gap-3
+        rounded-xl md:rounded-2xl
+        border border-white/60
+        bg-ivory/90
+        px-3 py-2.5
+        md:px-4 md:py-3
+        text-background
+        shadow-[0_4px_16px_rgba(0,0,0,0.08)]
+    " aria-label="Window tint customization">
+
+    <!-- ==================================================
+         HEADER
+         ================================================== -->
+
+    <header class="
+        flex min-h-9 md:min-h-8
+        items-center justify-between gap-2
+    ">
+
+        <h2 class="
+            font-display font-semibold
+            text-sm md:text-base
+            leading-none tracking-tight
+        ">
+            Window Tint
+        </h2>
+
+        <button type="button" (click)="reset()" [disabled]="isDefault()" aria-label="Reset window tint"
+            title="Reset window tint" class="
+                flex size-9 md:size-8
+                shrink-0 items-center justify-center
+                rounded-lg
+                border border-background/10
+                text-background
+                transition-[background-color,color,border-color,scale,opacity]
+                duration-200 ease-out
+                enabled:hover:border-background
+                enabled:hover:bg-background
+                enabled:hover:text-primary
+                enabled:active:scale-95
+                disabled:cursor-not-allowed
+                disabled:opacity-30
+                focus-visible:outline-2
+                focus-visible:outline-offset-2
+                focus-visible:outline-background
+                motion-reduce:transition-none
+                motion-reduce:active:scale-100
+            ">
+
+            <svg lucideRotateCcw [size]="16" [strokeWidth]="1.8" aria-hidden="true"></svg>
+
+        </button>
+
+    </header>
+
+
+    <!-- ==================================================
+         TINT OPTIONS
+         ================================================== -->
+
+    <div class="
+            grid grid-cols-3
+            sm:grid-cols-5
+            gap-1.5 sm:gap-2
+        " role="group" aria-label="Window tint options">
+
+        @for (option of options; track option.id) {
+
+        <button type="button" (click)="selectTint(option.id)" [attr.aria-label]="option.name + ' window tint'"
+            [attr.aria-pressed]="
+                    configuration().windowTint === option.id
+                " [attr.title]="option.name" class="
+                    group relative min-w-0
+                    rounded-lg
+                    border border-transparent
+                    p-0.5
+                    transition-[background-color,scale]
+                    duration-200 ease-out
+                    active:scale-95
+                    focus-visible:outline-2
+                    focus-visible:outline-offset-2
+                    focus-visible:outline-background
+                    motion-reduce:transition-none
+                    motion-reduce:active:scale-100
+                " [class]="
+                    configuration().windowTint === option.id
+                        ? ''
+                        : 'hover:bg-background/5'
+                ">
+
+            <!-- Glass Preview -->
+
+            <span class="
+                        relative block w-full
+                        h-11 sm:h-12 xl:h-14
+                        overflow-hidden rounded-md
+                        border border-black/10
+                    " [style.background-color]="option.color">
+
+                <!-- Glass Reflection -->
+
+                <span class="
+                            absolute inset-0
+                            bg-linear-to-br
+                            from-white/25
+                            via-transparent
+                            to-black/20
+                        " aria-hidden="true"></span>
+
+
+                <!-- Light Reflection -->
+
+                <span class="
+                            absolute -top-8 left-1/4
+                            h-32 w-8 rotate-45
+                            bg-white/10
+                        " aria-hidden="true"></span>
+
+
+                <!-- Selected Indicator -->
+
+                @if (
+                configuration().windowTint === option.id
+                ) {
+
+                <span class="
+                                absolute bottom-1 right-1
+                                flex size-5
+                                items-center justify-center
+                                rounded-full bg-ivory
+                                text-background
+                                shadow-sm
+                            " aria-hidden="true">
+
+                    <svg lucideCheck [size]="13" [strokeWidth]="1.8"></svg>
+
+                </span>
+
+                }
+
+            </span>
+
+        </button>
+
+        }
+
+    </div>
+
+
+    <!-- ==================================================
+         SELECTED OPTION INFORMATION
+         ================================================== -->
+
+    <footer class="
+        mt-auto flex min-h-7
+        items-center justify-between gap-2
+        border-t border-background/10
+        pt-2
+    ">
+
+        <div class="flex min-w-0 items-center gap-2">
+
+            <span class="
+                    size-2.5 shrink-0 rounded-full
+                    border border-black/10
+                " [style.background-color]="selectedOption().color" aria-hidden="true"></span>
+
+            <span class="
+                    truncate
+                    text-[10px] md:text-xs
+                    font-medium leading-none
+                " aria-live="polite">
+                {{ selectedOption().name }}
+            </span>
+
+        </div>
+
+        <span class="
+            shrink-0
+            text-[10px] md:text-xs
+            leading-none
+            tabular-nums text-muted
+        ">
+
+            @if (isDefault()) {
+
+            Original glass
+
+            } @else {
+
+            {{ selectedOption().intensity }}% tint effect
+
+            }
+
+        </span>
+
+    </footer>
+
+</section>

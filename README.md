@@ -1,59 +1,139 @@
-# Autolab3d
+# AutoLab 3D
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.6.
+**An interactive 3D car configurator built with Angular, Three.js and Tailwind CSS.**
 
-## Development server
+AutoLab 3D is a frontend portfolio project that combines real-time 3D rendering, vehicle customization and responsive interface design to deliver an immersive automotive experience.
 
-To start a local development server, run:
+## Features
+
+### Interactive 3D Experience
+
+- Real-time 3D vehicle rendering
+- 360° horizontal rotation
+- Interactive zoom controls
+- Dynamic camera framing
+- Realistic lighting, reflections and shadows
+- Asphalt environment
+
+### Vehicle Customization
+
+- Exterior paint colors
+- Glossy, matte and metallic paint finishes
+- Wheel colors and finishes
+- Customizable LED underglow
+- Adjustable window tint
+- Single and double racing stripes
+- Independent customization state for each vehicle during the session
+
+### Additional Features
+
+- Animated vehicle performance metrics
+- One-click PNG screenshot capture
+- Responsive desktop, tablet and mobile layouts
+- Animated customization panels
+- Touch-friendly controls
+- Loading progress and error handling
+- Reduced motion support for interface animations
+
+## Tech Stack
+
+| Technology      | Purpose                           |
+| --------------- | --------------------------------- |
+| Angular         | Application framework             |
+| TypeScript      | Application logic and type safety |
+| Three.js        | Real-time 3D rendering            |
+| Tailwind CSS    | Styling and responsive design     |
+| Angular Signals | Reactive state management         |
+| Lucide          | Interface icons                   |
+| glTF / GLB      | 3D vehicle assets                 |
+| glTF Transform  | 3D asset optimization             |
+| Vercel          | Deployment platform               |
+
+## Project Architecture
+
+The application follows a modular, feature-based architecture with a clear separation between interface components, application state and 3D rendering logic.
+
+- **Core** — Vehicle data, shared models and vehicle management.
+- **Components** — Configurator interface, customization controls, vehicle navigation and performance metrics.
+- **Services** — Reactive configuration state and interface management.
+- **Three.js modules** — Scene management, camera controls, model loading, material customization, decals, lighting and resource disposal.
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+
+### Installation
+
+Clone the repository:
 
 ```bash
-ng serve
+git clone YOUR_REPOSITORY_URL
+cd autolab-3d
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Install the dependencies:
 
 ```bash
-ng generate component component-name
+npm install
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Start the development server:
 
 ```bash
-ng generate --help
+npm start
 ```
 
-## Building
+Open the application at:
 
-To build the project run:
+```text
+http://localhost:4200
+```
+
+### Production Build
 
 ```bash
-ng build
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Project Goals
 
-## Running unit tests
+AutoLab 3D was developed to explore and demonstrate:
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+- Modern Angular development
+- Interactive 3D web experiences
+- Reactive application architecture
+- Advanced material customization
+- Responsive UI/UX design
+- Performance-conscious asset management
+- Integration between Angular and Three.js
 
-```bash
-ng test
-```
+The application is entirely frontend-based and does not require a backend, database or authentication system.
 
-## Running end-to-end tests
+## 3D Assets & Credits
 
-For end-to-end (e2e) testing, run:
+The vehicle models used in this project were sourced from Sketchfab.
 
-```bash
-ng e2e
-```
+All third-party assets remain subject to their respective licenses and ownership rights.
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+The original assets have been adapted for interactive visualization, including material adjustments, model normalization and, where applicable, texture optimization.
 
-## Additional Resources
+Modified assets remain subject to their applicable original license conditions, including ShareAlike requirements where applicable.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Disclaimer
+
+AutoLab 3D is an independent portfolio project developed for educational and demonstrative purposes, without direct monetization.
+
+The project is not affiliated with, endorsed by or sponsored by any automotive manufacturer.
+
+All vehicle designs, trademarks, logos and third-party assets belong to their respective rights holders.
+
+## Author
+
+Developed as a personal frontend development portfolio project.
+
+---
+
+**Built with Angular, Three.js and Tailwind CSS.**

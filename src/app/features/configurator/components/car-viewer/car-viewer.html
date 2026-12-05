@@ -1,0 +1,44 @@
+<div class="relative w-full h-full overflow-hidden">
+    <!-- Three.js canvas -->
+
+    <div #rendererContainer class="w-full h-full"></div>
+
+    <!-- Vehicle loading -->
+
+    @if (isLoading()) {
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div class="flex flex-col items-center gap-4 text-scene-text">
+            <div class="size-9 rounded-full border-2 border-background/20 border-t-background animate-spin motion-reduce:animate-none"
+                aria-hidden="true"></div>
+
+            <div class="flex flex-col items-center gap-2" role="status">
+                <span class="text-xs font-semibold tracking-[0.2em] uppercase"> Loading vehicle </span>
+
+                @if (loadingProgress() > 0) {
+                <span class="text-xs font-medium tabular-nums text-scene-muted">
+                    {{ loadingProgress() }}%
+                </span>
+                }
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Loading error -->
+
+    @if (loadingError(); as error) {
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div
+            class="flex flex-col items-center gap-4 p-6 rounded-2xl bg-ivory/90 border border-white/60 text-background shadow-[0_4px_16px_rgba(0,0,0,0.08)] pointer-events-auto">
+            <p class="font-display text-base font-semibold" role="alert">
+                {{ error }}
+            </p>
+
+            <button type="button" (click)="retryLoading()"
+                class="px-5 py-2.5 rounded-xl bg-background text-primary text-sm font-medium hover:bg-surface transition-colors focus-visible:outline-2 focus-visible:outline-background focus-visible:outline-offset-2">
+                Try again
+            </button>
+        </div>
+    </div>
+    }
+</div>

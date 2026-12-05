@@ -1,0 +1,93 @@
+<nav aria-label="Customization categories"
+  class="relative isolate grid w-full grid-cols-5 pt-1 pb-3 md:flex md:items-start md:gap-2 md:p-0 lg:gap-4 xl:gap-5">
+  <!-- ==================================================
+         MOBILE TOOLBAR SURFACE
+         ================================================== -->
+
+  <svg
+    class="pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible rounded-[20px] text-ivory/90 md:hidden"
+    aria-hidden="true">
+    <defs>
+      <mask id="mobile-toolbar-notch" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+
+        <rect width="100%" height="100%" fill="white"></rect>
+
+        <svg [attr.x]="notchPosition() + '%'" y="0" width="1" height="1" overflow="visible"
+          class="transition-[x,opacity] duration-250 ease-out motion-reduce:transition-none"
+          [attr.opacity]="activeIndex() === -1 ? 0 : 1">
+          <path d="
+                            M -32 -1
+                            C -26 -1 -26 4 -24 10
+                            C -21 22 -12 28 0 28
+                            C 12 28 21 22 24 10
+                            C 26 4 26 -1 32 -1
+                            Z
+                        " fill="black"></path>
+        </svg>
+      </mask>
+    </defs>
+
+    <rect width="100%" height="100%" rx="20" fill="currentColor" mask="url(#mobile-toolbar-notch)"></rect>
+  </svg>
+
+  @for (category of categories; track category.id) {
+  <button type="button" (click)="selectCategory(category.id)" [attr.aria-label]="category.label"
+    [attr.aria-pressed]="ui.activeCategory() === category.id" aria-controls="configurator-panel"
+    class="group relative flex min-w-0 select-none flex-col items-center justify-start gap-0 md:gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background">
+    <span
+      class="relative z-10 flex items-center justify-center size-11 md:size-12 lg:size-14 xl:size-16 rounded-full border border-transparent transition-[background-color,color,border-color,scale,box-shadow,translate] duration-250 ease-out md:group-hover:scale-105 group-active:scale-95 md:shadow-[0_4px_16px_rgba(0,0,0,0.08)] motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-active:scale-100"
+      [class]="
+          ui.activeCategory() === category.id
+            ? 'bg-background text-primary -translate-y-6 md:translate-y-0'
+            : 'translate-y-0 bg-transparent text-background group-hover:bg-background/5 md:bg-ivory/90 md:border-white/60 md:group-hover:bg-ivory'
+        ">
+      @switch (category.id) {
+
+      @case ('paint') {
+      <svg lucidePalette [size]="26" [strokeWidth]="1.8" class="size-5 md:size-6 xl:size-6.5" aria-hidden="true"></svg>
+      }
+
+      @case ('wheels') {
+      <svg lucideCircleDot [size]="26" [strokeWidth]="1.8" class="size-5 md:size-6 xl:size-6.5"
+        aria-hidden="true"></svg>
+      }
+
+      @case ('lighting') {
+      <svg lucideLightbulb [size]="26" [strokeWidth]="1.8" class="size-5 md:size-6 xl:size-6.5"
+        aria-hidden="true"></svg>
+      }
+
+      @case ('window-tint') {
+      <svg lucideSunDim [size]="26" [strokeWidth]="1.8" class="size-5 md:size-6 xl:size-6.5" aria-hidden="true"></svg>
+      }
+
+      @case ('decals') {
+      <svg lucideLayers [size]="26" [strokeWidth]="1.8" class="size-5 md:size-6 xl:size-6.5" aria-hidden="true"></svg>
+      }
+      }
+    </span>
+
+    <span
+      class="whitespace-nowrap text-[10px] lg:text-xs xl:text-sm font-medium leading-3 md:leading-4 transition-colors duration-200 ease-out motion-reduce:transition-none"
+      [class]="
+          ui.activeCategory() === category.id
+            ? 'text-scene-text'
+            : 'text-scene-muted group-hover:text-scene-text'
+        ">
+      @if (category.id === 'window-tint') {
+      <span class="md:hidden"> Tint </span>
+
+      <span class="hidden md:inline">
+        {{ category.label }}
+      </span>
+      } @else {
+      {{ category.label }}
+      }
+    </span>
+
+    <span
+      class="hidden md:block h-0.5 rounded-full bg-scene-text transition-[width,opacity] duration-200 ease-out motion-reduce:transition-none"
+      [class]="ui.activeCategory() === category.id ? 'w-5 opacity-100' : 'w-0 opacity-0'" aria-hidden="true"></span>
+  </button>
+  }
+</nav>

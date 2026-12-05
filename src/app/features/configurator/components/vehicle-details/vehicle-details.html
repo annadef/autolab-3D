@@ -1,0 +1,161 @@
+<section aria-label="Vehicle performance" class="
+        flex w-full flex-col
+        gap-2 sm:gap-3 xl:gap-4
+        text-scene-text
+        select-none
+    ">
+
+    <!-- ==================================================
+         SECTION TITLE
+         ================================================== -->
+
+    <h2 class="
+            font-display font-semibold
+            text-[10px] sm:text-xs xl:text-sm
+            tracking-[0.20em]
+            leading-none uppercase
+        ">
+        Performance
+    </h2>
+
+
+    <!-- ==================================================
+         PERFORMANCE METRICS
+         ================================================== -->
+
+    <dl class="
+            grid w-full grid-cols-3
+            gap-3 sm:gap-4 xl:gap-5
+        ">
+
+        @for (detail of details(); track detail.id) {
+
+        <div class="
+                    flex min-w-0 flex-col
+                    gap-1.5 sm:gap-2 xl:gap-2.5
+                    md:min-w-18
+                    xl:min-w-24
+                ">
+
+            <!-- ==================================================
+                     METRIC ICON
+                     ================================================== -->
+
+            <dt class="flex items-center">
+
+                @switch (detail.id) {
+
+                <!-- Power -->
+
+                @case ('power') {
+
+                <svg lucideZap [size]="20" [strokeWidth]="1.8" class="size-4 sm:size-4.5 xl:size-5"
+                    aria-hidden="true"></svg>
+
+                }
+
+
+                <!-- Acceleration -->
+
+                @case ('acceleration') {
+
+                <svg lucideTimer [size]="20" [strokeWidth]="1.8" class="size-4 sm:size-4.5 xl:size-5"
+                    aria-hidden="true"></svg>
+
+                }
+
+
+                <!-- Top Speed -->
+
+                @case ('speed') {
+
+                <svg lucideGauge [size]="20" [strokeWidth]="1.8" class="size-4 sm:size-4.5 xl:size-5"
+                    aria-hidden="true"></svg>
+
+                }
+
+                }
+
+                <span class="sr-only">
+                    {{ detail.label }}
+                </span>
+
+            </dt>
+
+
+            <!-- ==================================================
+                     METRIC VALUE
+                     ================================================== -->
+
+            <dd class="
+                        flex min-w-0 items-baseline
+                        gap-1
+                        whitespace-nowrap
+                    ">
+
+                <!-- Accessible final value -->
+
+                <span class="sr-only">
+                    {{ detail.finalValue }} {{ detail.unit }}
+                </span>
+
+
+                <!-- Animated value -->
+
+                <span class="
+                            font-display font-semibold
+                            text-2xl sm:text-3xl
+                            xl:text-4xl 2xl:text-5xl
+                            tracking-tighter
+                            leading-none
+                            tabular-nums
+                        " aria-hidden="true">
+                    {{ detail.value }}
+                </span>
+
+
+                <!-- Metric unit -->
+
+                <span class="
+                            shrink-0
+                            text-[10px] sm:text-xs xl:text-sm
+                            font-medium leading-none
+                            text-scene-muted
+                        " aria-hidden="true">
+                    {{ detail.unit }}
+                </span>
+
+            </dd>
+
+
+            <!-- ==================================================
+                     HORIZONTAL SEPARATOR
+                     ================================================== -->
+
+            <div class="
+                        h-0.5 w-full shrink-0
+                        rounded-full
+                        bg-scene-text/60
+                    " aria-hidden="true"></div>
+
+
+            <!-- ==================================================
+                     METRIC LABEL
+                     ================================================== -->
+
+            <span class="
+                        text-[10px] sm:text-xs xl:text-sm
+                        font-medium leading-tight
+                        whitespace-nowrap
+                        text-scene-muted
+                    " aria-hidden="true">
+                {{ detail.label }}
+            </span>
+
+        </div>
+
+        }
+
+    </dl>
+
+</section>

@@ -1,0 +1,141 @@
+<app-customization-carousel [slideCount]="2" desktopColumns="lg:grid-cols-[35fr_65fr]" ariaLabel="Decal customization">
+    <section
+        class="flex min-w-0 flex-col gap-2 md:gap-3 rounded-xl md:rounded-2xl border border-white/60 bg-ivory/90 px-3 py-2.5 md:px-4 md:py-3 text-background shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
+
+        <header class="flex min-h-9 md:min-h-8 shrink-0 items-center justify-between gap-2">
+            <h2 class="font-display font-semibold text-sm md:text-base leading-none tracking-tight">
+                Decal Style
+            </h2>
+
+            <button type="button" (click)="reset()" [disabled]="isDefault()" aria-label="Reset decal configuration"
+                title="Reset decal configuration"
+                class="flex size-9 md:size-8 shrink-0 items-center justify-center rounded-lg border border-background/10 text-background transition-[background-color,color,border-color,scale,opacity] duration-200 ease-out enabled:hover:border-background enabled:hover:bg-background enabled:hover:text-primary enabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background motion-reduce:transition-none motion-reduce:active:scale-100">
+                <svg lucideRotateCcw [size]="16" [strokeWidth]="1.8" aria-hidden="true"></svg>
+            </button>
+        </header>
+
+        <div class="grid grid-cols-3 flex-1 sm:flex-none items-stretch gap-1.5 sm:gap-2">
+            @for (decal of decalTypes; track decal.id) {
+            <button type="button" (click)="selectDecalType(decal.id)" [attr.aria-label]="decal.name"
+                [attr.aria-pressed]="configuration().decalType === decal.id" [attr.title]="decal.name"
+                class="group relative flex min-w-0 flex-col rounded-lg border border-transparent p-0.5 transition-[background-color,scale] duration-200 ease-out active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background motion-reduce:transition-none motion-reduce:active:scale-100"
+                [class]="configuration().decalType === decal.id ? '' : 'hover:bg-background/5'">
+
+                <span
+                    class="relative block w-full min-h-11 flex-1 sm:flex-none sm:h-12 xl:h-14 overflow-hidden rounded-md border border-black/10"
+                    [style.background-color]="configuration().color">
+
+                    <span class="absolute inset-0 bg-linear-to-br from-white/30 via-transparent to-black/25"
+                        aria-hidden="true"></span>
+
+                    @switch (decal.id) {
+
+                    @case ('original') {
+                    }
+
+                    @case ('single') {
+                    <span class="absolute inset-y-0 left-1/2 w-[20%] -translate-x-1/2"
+                        [style.background-color]="selectedDecalColor().hex" aria-hidden="true"></span>
+                    }
+
+                    @case ('double') {
+                    <span class="absolute inset-y-0 left-[42.25%] w-[12%] -translate-x-1/2"
+                        [style.background-color]="selectedDecalColor().hex" aria-hidden="true"></span>
+
+                    <span class="absolute inset-y-0 left-[57.75%] w-[12%] -translate-x-1/2"
+                        [style.background-color]="selectedDecalColor().hex" aria-hidden="true"></span>
+                    }
+                    }
+
+                    <span
+                        class="pointer-events-none absolute inset-0 bg-linear-to-br from-white/15 via-transparent to-black/10"
+                        aria-hidden="true"></span>
+
+                    @if (configuration().decalType === decal.id) {
+                    <span
+                        class="absolute bottom-1 right-1 flex size-5 items-center justify-center rounded-full bg-ivory text-background shadow-sm"
+                        aria-hidden="true">
+                        <svg lucideCheck [size]="13" [strokeWidth]="1.8"></svg>
+                    </span>
+                    }
+                </span>
+            </button>
+            }
+        </div>
+
+        <footer
+            class="mt-auto flex min-h-7 shrink-0 items-center justify-between gap-2 border-t border-background/10 pt-2">
+            <span class="shrink-0 text-[10px] md:text-xs font-medium leading-none">
+                {{ selectedDecal().name }}
+            </span>
+
+            <span class="min-w-0 truncate text-right text-[10px] md:text-xs leading-none text-muted"
+                [attr.title]="selectedDecal().description">
+                {{ selectedDecal().description }}
+            </span>
+        </footer>
+    </section>
+
+    <section
+        class="flex min-w-0 flex-col gap-2 md:gap-3 rounded-xl md:rounded-2xl border border-white/60 bg-ivory/90 px-3 py-2.5 md:px-4 md:py-3 text-background shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
+
+        <header class="flex min-h-9 md:min-h-8 shrink-0 items-center justify-between gap-2">
+            <h2 class="font-display font-semibold text-sm md:text-base leading-none tracking-tight">
+                Stripe Color
+            </h2>
+        </header>
+
+        <div class="grid grid-cols-4 gap-1.5 sm:gap-2 sm:grid-cols-8 transition-opacity duration-200 ease-out motion-reduce:transition-none"
+            [class.opacity-40]="!decalsEnabled()">
+            @for (color of decalColors; track color.hex) {
+            <button type="button" (click)="selectDecalColor(color.hex)" [disabled]="!decalsEnabled()"
+                [attr.aria-label]="color.name"
+                [attr.aria-pressed]="selectedDecalColor().hex.toLowerCase() === color.hex.toLowerCase()"
+                [attr.title]="color.name"
+                class="group relative min-w-0 rounded-lg border border-transparent p-0.5 transition-[background-color,scale] duration-200 ease-out enabled:active:scale-95 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background motion-reduce:transition-none motion-reduce:enabled:active:scale-100"
+                [class]="
+            selectedDecalColor().hex.toLowerCase() === color.hex.toLowerCase()
+              ? ''
+              : 'enabled:hover:bg-background/5'
+          ">
+
+                <span
+                    class="relative block w-full h-11 sm:h-12 xl:h-14 overflow-hidden rounded-md border border-black/10"
+                    [style.background-color]="color.hex">
+
+                    @if (selectedDecalColor().hex.toLowerCase() === color.hex.toLowerCase()) {
+                    <span
+                        class="absolute bottom-1 right-1 flex size-5 items-center justify-center rounded-full bg-ivory text-background shadow-sm"
+                        aria-hidden="true">
+                        <svg lucideCheck [size]="13" [strokeWidth]="1.8"></svg>
+                    </span>
+                    }
+                </span>
+            </button>
+            }
+        </div>
+
+        <footer
+            class="mt-auto flex min-h-7 shrink-0 items-center justify-between gap-2 border-t border-background/10 pt-2">
+            @if (decalsEnabled()) {
+            <div class="flex min-w-0 items-center gap-2">
+                <span class="size-2.5 shrink-0 rounded-full border border-black/10"
+                    [style.background-color]="selectedDecalColor().hex" aria-hidden="true"></span>
+
+                <span class="truncate text-[10px] md:text-xs font-medium leading-none">
+                    {{ selectedDecalColor().name }}
+                </span>
+            </div>
+
+            <span class="shrink-0 text-[10px] md:text-xs font-medium leading-none tabular-nums text-muted">
+                {{ selectedColorIndex() }} /
+                {{ decalColors.length.toString().padStart(2, '0') }}
+            </span>
+            } @else {
+            <span class="text-[10px] md:text-xs leading-tight text-muted">
+                Select a decal style to customize its color
+            </span>
+            }
+        </footer>
+    </section>
+</app-customization-carousel>

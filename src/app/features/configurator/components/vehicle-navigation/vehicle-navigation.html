@@ -1,0 +1,67 @@
+<nav aria-label="Vehicle navigation" class="
+        flex w-full items-center justify-between
+        pointer-events-none
+    ">
+
+    <!-- ==================================================
+         PREVIOUS VEHICLE
+         ================================================== -->
+
+    <button type="button" (click)="previous()" aria-label="Previous vehicle" title="Previous vehicle" class="
+            pointer-events-auto
+            flex items-center justify-center
+            size-11 sm:size-12 lg:size-14
+            shrink-0 rounded-full
+            bg-ivory/90 text-background
+            border border-white/60
+            shadow-[0_4px_16px_rgba(0,0,0,0.08)]
+            transition-[background-color,scale]
+            duration-200 ease-out
+            hover:bg-ivory
+            md:hover:scale-105
+            active:scale-95
+            focus-visible:outline-2
+            focus-visible:outline-offset-2
+            focus-visible:outline-background
+            motion-reduce:transition-none
+            motion-reduce:hover:scale-100
+            motion-reduce:active:scale-100
+        ">
+
+        <svg lucideChevronLeft [size]="28" [strokeWidth]="1.8" class="size-5 sm:size-6 lg:size-7"
+            aria-hidden="true"></svg>
+
+    </button>
+
+
+    <!-- ==================================================
+         NEXT VEHICLE
+         ================================================== -->
+
+    <button type="button" (click)="next()" aria-label="Next vehicle" title="Next vehicle" class="
+            pointer-events-auto
+            flex items-center justify-center
+            size-11 sm:size-12 lg:size-14
+            shrink-0 rounded-full
+            bg-ivory/90 text-background
+            border border-white/60
+            shadow-[0_4px_16px_rgba(0,0,0,0.08)]
+            transition-[background-color,scale]
+            duration-200 ease-out
+            hover:bg-ivory
+            md:hover:scale-105
+            active:scale-95
+            focus-visible:outline-2
+            focus-visible:outline-offset-2
+            focus-visible:outline-background
+            motion-reduce:transition-none
+            motion-reduce:hover:scale-100
+            motion-reduce:active:scale-100
+        ">
+
+        <svg lucideChevronRight [size]="28" [strokeWidth]="1.8" class="size-5 sm:size-6 lg:size-7"
+            aria-hidden="true"></svg>
+
+    </button>
+
+</nav>
