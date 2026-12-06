@@ -116,8 +116,6 @@ export class CarViewer implements AfterViewInit, OnDestroy {
 
   readonly loadingError = signal<string | null>(null);
 
-  private loadRequestId = 0;
-
   private destroyed = false;
 
   // ==================================================
@@ -141,7 +139,8 @@ export class CarViewer implements AfterViewInit, OnDestroy {
   // ==================================================
 
   constructor() {
-    // Load selected vehicle
+    // Load selected vehicle only when
+    // the environment is ready
 
     effect(() => {
       const vehicle = this.vehicleService.selectedVehicle();
@@ -165,26 +164,77 @@ export class CarViewer implements AfterViewInit, OnDestroy {
   // ==================================================
 
   ngAfterViewInit(): void {
-    this.sceneManager = new SceneManager(this.container.nativeElement);
+    void this.initializeViewer();
+  }
 
-    this.sceneManager.initialize();
+  private async initializeViewer(): Promise<void> {
+    this.isLoading.set(true);
 
-    this.cameraController = new CameraController(
-      this.container.nativeElement,
-      this.renderer,
-      () => this.headerElement(),
-      () => this.panelElement(),
-      () => this.bottomElement(),
-      () => this.panelOpen(),
-    );
+    this.loadingProgress.set(0);
 
-    this.cameraController.initialize();
+    this.loadingError.set(null);
 
-    this.initUnderglow();
+    try {
+      // Initialize scene and start loading textures
 
-    this.animate();
+      this.sceneManager = new SceneManager(this.container.nativeElement);
 
-    this.sceneReady.set(true);
+      this.sceneManager.initialize();
+
+      // Initialize camera and controls
+
+      this.cameraController = new CameraController(
+        this.container.nativeElement,
+        this.renderer,
+        () => this.headerElement(),
+        () => this.panelElement(),
+        () => this.bottomElement(),
+        () => this.panelOpen(),
+      );
+
+      this.cameraController.initialize();
+
+      this.initUnderglow();
+
+      // Wait for all asphalt textures
+
+      await this.sceneManager.texturesReady;
+
+      if (this.destroyed) return;
+
+      // Render the complete environment
+
+      this.renderer.render(this.scene, this.camera);
+
+      // Start the animation loop
+
+      this.animate();
+
+      // Allow the browser to present the environment
+      // before starting the vehicle request
+
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        });
+      });
+
+      if (this.destroyed) return;
+
+      // Trigger the selected vehicle loading effect
+
+      this.sceneReady.set(true);
+    } catch (error) {
+      if (this.destroyed) return;
+
+      this.isLoading.set(false);
+
+      this.loadingError.set('Unable to initialize the environment.');
+
+      console.error('Environment initialization error:', error);
+    }
   }
 
   // ==================================================
@@ -202,14 +252,7 @@ export class CarViewer implements AfterViewInit, OnDestroy {
   // ==================================================
 
   private loadCar(vehicle: Vehicle): void {
-    if (this.destroyed) return;
-
-    const requestId = ++this.loadRequestId;
-
-    const isCurrentRequest = (): boolean =>
-      !this.destroyed &&
-      requestId === this.loadRequestId &&
-      this.vehicleService.selectedVehicle().id === vehicle.id;
+    if (this.destroyed || !this.sceneReady()) return;
 
     this.isLoading.set(true);
 
@@ -222,15 +265,66 @@ export class CarViewer implements AfterViewInit, OnDestroy {
     this.loader.load(
       vehicle.modelPath,
 
-      isCurrentRequest,
+      () => !this.destroyed && this.vehicleService.selectedVehicle().id === vehicle.id,
 
       (model) => {
-        // Wait for the environment before displaying
-        // the loaded vehicle
+        try {
+          this.car = model;
 
-        this.loadingProgress.set(99);
+          // Normalize vehicle dimensions
 
-        void this.prepareVehicle(model, vehicle, isCurrentRequest);
+          this.loader.normalizeCar(this.car);
+
+          // Fix original material issues
+
+          VehicleMaterialFixes.fixVehicleMaterials(this.car, vehicle);
+
+          // Add vehicle to scene
+
+          this.scene.add(this.car);
+
+          this.cameraController.measureVehicle(this.car);
+
+          // Separate Porsche windshield from rear lights
+
+          VehicleMaterialFixes.separatePorscheRearKit(this.car, vehicle);
+
+          // Find customizable materials
+
+          this.paint.initialize(this.car, vehicle);
+
+          this.wheels.initialize(this.car, vehicle);
+
+          this.windows.initialize(this.car, vehicle);
+
+          // Initialize dynamic decals
+
+          this.decals = new Decals();
+
+          this.decals.initialize(this.car, this.paint.materials);
+
+          // Adapt underglow to vehicle dimensions
+
+          this.underglow?.fitToVehicle(this.car);
+
+          // Restore vehicle configuration
+
+          this.applyConfiguration(this.configService.configuration());
+
+          // Render the complete scene
+
+          this.renderer.render(this.scene, this.camera);
+
+          // Complete loading
+
+          this.loadingProgress.set(100);
+
+          this.isLoading.set(false);
+        } catch (error) {
+          this.removeCurrentCar();
+
+          this.handleLoadingError(vehicle, error);
+        }
       },
 
       // Progress
@@ -251,86 +345,6 @@ export class CarViewer implements AfterViewInit, OnDestroy {
     );
   }
 
-  // ==================================================
-  // VEHICLE PREPARATION
-  // ==================================================
-
-  private async prepareVehicle(
-    model: THREE.Group,
-    vehicle: Vehicle,
-    isCurrentRequest: () => boolean,
-  ): Promise<void> {
-    // Wait until all asphalt textures have completed
-
-    await this.sceneManager.texturesReady;
-
-    // Dispose obsolete models if the selected vehicle
-    // has changed while waiting for the textures
-
-    if (!isCurrentRequest()) {
-      ResourceDisposal.disposeObject(model);
-
-      return;
-    }
-
-    try {
-      this.car = model;
-
-      // Normalize vehicle dimensions
-
-      this.loader.normalizeCar(this.car);
-
-      // Fix original material issues
-
-      VehicleMaterialFixes.fixVehicleMaterials(this.car, vehicle);
-
-      // Add vehicle to scene
-
-      this.scene.add(this.car);
-
-      this.cameraController.measureVehicle(this.car);
-
-      // Separate Porsche windshield from rear lights
-
-      VehicleMaterialFixes.separatePorscheRearKit(this.car, vehicle);
-
-      // Find customizable materials
-
-      this.paint.initialize(this.car, vehicle);
-
-      this.wheels.initialize(this.car, vehicle);
-
-      this.windows.initialize(this.car, vehicle);
-
-      // Initialize dynamic decals
-
-      this.decals = new Decals();
-
-      this.decals.initialize(this.car, this.paint.materials);
-
-      // Adapt underglow to vehicle dimensions
-
-      this.underglow?.fitToVehicle(this.car);
-
-      // Restore vehicle configuration
-
-      this.applyConfiguration(this.configService.configuration());
-
-      // Render the complete scene before
-      // dismissing the loading indicator
-
-      this.renderer.render(this.scene, this.camera);
-
-      this.loadingProgress.set(100);
-
-      this.isLoading.set(false);
-    } catch (error) {
-      this.removeCurrentCar();
-
-      this.handleLoadingError(vehicle, error);
-    }
-  }
-
   private handleLoadingError(vehicle: Vehicle, error: unknown): void {
     if (this.destroyed) return;
 
@@ -348,7 +362,27 @@ export class CarViewer implements AfterViewInit, OnDestroy {
   // ==================================================
 
   retryLoading(): void {
-    if (!this.sceneReady() || this.destroyed) return;
+    if (this.destroyed || this.isLoading()) return;
+
+    if (!this.sceneReady()) {
+      // Restart initialization after an environment error
+
+      this.sceneManager?.renderer?.setAnimationLoop(null);
+
+      this.cameraController?.dispose();
+
+      this.underglow?.dispose();
+
+      this.underglow = null;
+
+      this.sceneManager?.dispose();
+
+      this.previousFrameTime = 0;
+
+      void this.initializeViewer();
+
+      return;
+    }
 
     this.loadCar(this.vehicleService.selectedVehicle());
   }
@@ -542,8 +576,6 @@ export class CarViewer implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
-
-    this.loadRequestId++;
 
     this.loader.cancel();
 

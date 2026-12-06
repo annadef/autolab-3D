@@ -150,8 +150,10 @@ export class SceneManager {
       path: string,
       type: 'map' | 'normalMap' | 'roughnessMap',
     ): Promise<void> => {
+      let texture: THREE.Texture | null = null;
+
       try {
-        const texture = await textureLoader.loadAsync(path);
+        texture = await textureLoader.loadAsync(path);
 
         if (this.destroyed) {
           texture.dispose();
@@ -171,15 +173,23 @@ export class SceneManager {
           texture.colorSpace = THREE.SRGBColorSpace;
         }
 
+        texture.needsUpdate = true;
+
+        // Initialize texture on the GPU
+
+        this.renderer.initTexture(texture);
+
         material[type] = texture;
       } catch (error) {
+        texture?.dispose();
+
         if (!this.destroyed) {
           console.error(`Unable to load texture: ${path}`, error);
         }
       }
     };
 
-    // Load all asphalt textures in parallel
+    // Load asphalt textures before any vehicle
 
     await Promise.allSettled([
       loadTexture('textures/asphalt/color.jpg', 'map'),
@@ -190,9 +200,6 @@ export class SceneManager {
     ]);
 
     if (this.destroyed) return;
-
-    // Update the road material once all textures
-    // have completed loading
 
     material.needsUpdate = true;
   }
