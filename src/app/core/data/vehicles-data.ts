@@ -48,7 +48,6 @@ export const VEHICLES: readonly Vehicle[] = [
     id: 'ford-mustang',
     brand: 'Ford',
     name: 'Mustang GT',
-    version: 'Fastback',
     year: 2015,
 
     modelPath: 'models/mustang-car.glb',
@@ -88,7 +87,6 @@ export const VEHICLES: readonly Vehicle[] = [
     id: 'chevrolet-camaro',
     brand: 'Chevrolet',
     name: 'Camaro SS',
-    version: '350 Sport Coupé',
     year: 1967,
 
     modelPath: 'models/camaro-car.glb',
@@ -166,7 +164,6 @@ export const VEHICLES: readonly Vehicle[] = [
     id: 'nissan-skyline',
     brand: 'Nissan',
     name: 'Skyline GT-R',
-    version: 'R33',
     year: 1995,
 
     modelPath: 'models/nissan-skyline-car.glb',

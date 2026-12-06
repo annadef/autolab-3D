@@ -34,7 +34,6 @@ export interface Vehicle {
   id: string;
   brand: string;
   name: string;
-  version?: string;
   year?: number;
   modelPath: string;
 

@@ -66,8 +66,6 @@ export class PhotoCapture {
 
     const modelSize = (isPortrait ? 32 : 64) * scale;
 
-    const versionSize = (isPortrait ? 14 : 22) * scale;
-
     const letterSpacing = (isPortrait ? 2 : 3) * scale;
 
     const dividerWidth = (isPortrait ? 32 : 48) * scale;
@@ -75,8 +73,6 @@ export class PhotoCapture {
     const dividerOffset = (isPortrait ? 24 : 34) * scale;
 
     const modelOffset = (isPortrait ? 36 : 50) * scale;
-
-    const versionGap = (isPortrait ? 6 : 10) * scale;
 
     const maxTextWidth = canvas.width - padding * 2;
 
@@ -108,15 +104,6 @@ export class PhotoCapture {
     const modelY = padding + modelOffset;
 
     context.fillText(vehicle.name, padding, modelY, maxTextWidth);
-
-    // Optional vehicle version
-    if (vehicle.version) {
-      context.font = `400 ${versionSize}px "Inter", sans-serif`;
-
-      context.fillStyle = '#383C40';
-
-      context.fillText(vehicle.version, padding, modelY + modelSize + versionGap, maxTextWidth);
-    }
 
     context.restore();
   }
