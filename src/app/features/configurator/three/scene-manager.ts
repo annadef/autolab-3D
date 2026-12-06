@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ResourceDisposal } from './resource-disposal';
 
+type RoadTextureType = 'map' | 'normalMap' | 'roughnessMap';
+
 export class SceneManager {
   scene!: THREE.Scene;
   renderer!: THREE.WebGLRenderer;
@@ -18,14 +20,25 @@ export class SceneManager {
 
   constructor(private readonly element: HTMLElement) {}
 
+  // ==================================================
+  // INITIALIZATION
+  // ==================================================
+
   initialize(): void {
     this.initScene();
     this.initRenderer();
-    this.initEnvironment();
     this.initLights();
 
+    // Start downloading asphalt textures immediately
     this.texturesReady = this.initRoad();
+
+    // Generate environment while textures are downloading
+    this.initEnvironment();
   }
+
+  // ==================================================
+  // SCENE
+  // ==================================================
 
   private initScene(): void {
     this.scene = new THREE.Scene();
@@ -36,6 +49,10 @@ export class SceneManager {
 
     this.scene.fog = new THREE.FogExp2(backgroundColor, 0.045);
   }
+
+  // ==================================================
+  // RENDERER
+  // ==================================================
 
   private initRenderer(): void {
     this.renderer = new THREE.WebGLRenderer({
@@ -64,25 +81,33 @@ export class SceneManager {
     this.element.appendChild(this.renderer.domElement);
   }
 
+  // ==================================================
+  // ENVIRONMENT
+  // ==================================================
+
   private initEnvironment(): void {
     const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
 
     const environment = new RoomEnvironment();
 
-    this.environmentTarget = pmremGenerator.fromScene(environment, 0.04);
+    try {
+      this.environmentTarget = pmremGenerator.fromScene(environment, 0.04);
 
-    this.scene.environment = this.environmentTarget.texture;
+      this.scene.environment = this.environmentTarget.texture;
 
-    this.scene.environmentIntensity = 1.5;
+      this.scene.environmentIntensity = 1.5;
+    } finally {
+      environment.dispose();
 
-    environment.dispose();
-
-    pmremGenerator.dispose();
+      pmremGenerator.dispose();
+    }
   }
 
-  private initLights(): void {
-    // Ambient light
+  // ==================================================
+  // LIGHTS
+  // ==================================================
 
+  private initLights(): void {
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
 
     this.scene.add(ambientLight);
@@ -121,6 +146,10 @@ export class SceneManager {
     this.scene.add(fillLight);
   }
 
+  // ==================================================
+  // ROAD
+  // ==================================================
+
   private async initRoad(): Promise<void> {
     const geometry = new THREE.PlaneGeometry(500, 500);
 
@@ -140,69 +169,105 @@ export class SceneManager {
 
     this.road.receiveShadow = true;
 
+    // Display the base road immediately
     this.scene.add(this.road);
-
-    // Asphalt textures
 
     const textureLoader = new THREE.TextureLoader();
 
-    const loadTexture = async (
-      path: string,
-      type: 'map' | 'normalMap' | 'roughnessMap',
-    ): Promise<void> => {
-      let texture: THREE.Texture | null = null;
+    const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
 
-      try {
-        texture = await textureLoader.loadAsync(path);
+    // Download all asphalt textures concurrently
 
-        if (this.destroyed) {
-          texture.dispose();
+    const [colorMap, normalMap, roughnessMap] = await Promise.all([
+      this.loadRoadTexture(textureLoader, 'textures/asphalt/color.jpg', 'map', anisotropy),
 
-          return;
-        }
+      this.loadRoadTexture(textureLoader, 'textures/asphalt/normal.jpg', 'normalMap', anisotropy),
 
-        texture.wrapS = THREE.RepeatWrapping;
-
-        texture.wrapT = THREE.RepeatWrapping;
-
-        texture.repeat.set(100, 100);
-
-        texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-
-        if (type === 'map') {
-          texture.colorSpace = THREE.SRGBColorSpace;
-        }
-
-        texture.needsUpdate = true;
-
-        // Initialize texture on the GPU
-
-        this.renderer.initTexture(texture);
-
-        material[type] = texture;
-      } catch (error) {
-        texture?.dispose();
-
-        if (!this.destroyed) {
-          console.error(`Unable to load texture: ${path}`, error);
-        }
-      }
-    };
-
-    // Load asphalt textures before any vehicle
-
-    await Promise.allSettled([
-      loadTexture('textures/asphalt/color.jpg', 'map'),
-
-      loadTexture('textures/asphalt/normal.jpg', 'normalMap'),
-
-      loadTexture('textures/asphalt/roughness.jpg', 'roughnessMap'),
+      this.loadRoadTexture(
+        textureLoader,
+        'textures/asphalt/roughness.jpg',
+        'roughnessMap',
+        anisotropy,
+      ),
     ]);
 
-    if (this.destroyed) return;
+    // Release textures if the scene was destroyed during loading
+
+    if (this.destroyed) {
+      colorMap?.dispose();
+      normalMap?.dispose();
+      roughnessMap?.dispose();
+
+      return;
+    }
+
+    // Apply all textures together
+
+    material.map = colorMap;
+
+    material.normalMap = normalMap;
+
+    material.roughnessMap = roughnessMap;
+
+    // Update the material only once
 
     material.needsUpdate = true;
   }
+
+  // ==================================================
+  // TEXTURE LOADING
+  // ==================================================
+
+  private async loadRoadTexture(
+    loader: THREE.TextureLoader,
+    path: string,
+    type: RoadTextureType,
+    anisotropy: number,
+  ): Promise<THREE.Texture | null> {
+    let texture: THREE.Texture | null = null;
+
+    try {
+      texture = await loader.loadAsync(path);
+
+      if (this.destroyed) {
+        texture.dispose();
+
+        return null;
+      }
+
+      texture.wrapS = THREE.RepeatWrapping;
+
+      texture.wrapT = THREE.RepeatWrapping;
+
+      texture.repeat.set(100, 100);
+
+      texture.anisotropy = anisotropy;
+
+      if (type === 'map') {
+        texture.colorSpace = THREE.SRGBColorSpace;
+      }
+
+      texture.needsUpdate = true;
+
+      // Let Three.js upload the texture during rendering
+
+      return texture;
+    } catch (error) {
+      texture?.dispose();
+
+      if (!this.destroyed) {
+        console.error(`Unable to load texture: ${path}`, error);
+      }
+
+      // Keep the base road material if a texture fails
+
+      return null;
+    }
+  }
+
+  // ==================================================
+  // DISPOSAL
+  // ==================================================
 
   dispose(): void {
     this.destroyed = true;
