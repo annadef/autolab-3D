@@ -53,13 +53,32 @@ export class PhotoCapture {
     canvas: HTMLCanvasElement,
     vehicle: Vehicle,
   ): void {
-    const scale = canvas.width / 1920;
+    // Detect portrait screenshots independently
+    // of the device pixel ratio
+    const isPortrait = canvas.height > canvas.width;
 
-    const padding = 48 * scale;
+    const scale = isPortrait ? canvas.width / 390 : canvas.width / 1920;
 
-    const brandSize = 18 * scale;
-    const modelSize = 64 * scale;
-    const versionSize = 22 * scale;
+    // Responsive typography
+    const padding = (isPortrait ? 20 : 48) * scale;
+
+    const brandSize = (isPortrait ? 12 : 18) * scale;
+
+    const modelSize = (isPortrait ? 32 : 64) * scale;
+
+    const versionSize = (isPortrait ? 14 : 22) * scale;
+
+    const letterSpacing = (isPortrait ? 2 : 3) * scale;
+
+    const dividerWidth = (isPortrait ? 32 : 48) * scale;
+
+    const dividerOffset = (isPortrait ? 24 : 34) * scale;
+
+    const modelOffset = (isPortrait ? 36 : 50) * scale;
+
+    const versionGap = (isPortrait ? 6 : 10) * scale;
+
+    const maxTextWidth = canvas.width - padding * 2;
 
     const identity = [vehicle.brand.toUpperCase(), vehicle.year].filter(Boolean).join(' / ');
 
@@ -72,23 +91,23 @@ export class PhotoCapture {
     // Brand and year
     context.font = `500 ${brandSize}px "Inter", sans-serif`;
 
-    context.letterSpacing = `${3 * scale}px`;
+    context.letterSpacing = `${letterSpacing}px`;
 
-    context.fillText(identity, padding, padding);
+    context.fillText(identity, padding, padding, maxTextWidth);
 
     // Decorative divider
-    const dividerY = padding + 34 * scale;
+    const dividerY = padding + dividerOffset;
 
-    context.fillRect(padding, dividerY, 48 * scale, Math.max(1, scale));
+    context.fillRect(padding, dividerY, dividerWidth, Math.max(1, scale));
 
     // Model name
     context.letterSpacing = '0px';
 
     context.font = `italic 600 ${modelSize}px "Space Grotesk", sans-serif`;
 
-    const modelY = padding + 50 * scale;
+    const modelY = padding + modelOffset;
 
-    context.fillText(vehicle.name, padding, modelY, canvas.width - padding * 2);
+    context.fillText(vehicle.name, padding, modelY, maxTextWidth);
 
     // Optional vehicle version
     if (vehicle.version) {
@@ -96,12 +115,7 @@ export class PhotoCapture {
 
       context.fillStyle = '#383C40';
 
-      context.fillText(
-        vehicle.version,
-        padding,
-        modelY + modelSize + 10 * scale,
-        canvas.width - padding * 2,
-      );
+      context.fillText(vehicle.version, padding, modelY + modelSize + versionGap, maxTextWidth);
     }
 
     context.restore();
