@@ -8,8 +8,6 @@ export class SceneManager {
   scene!: THREE.Scene;
   renderer!: THREE.WebGLRenderer;
 
-  texturesReady: Promise<void> = Promise.resolve();
-
   private road!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
 
   private sun!: THREE.DirectionalLight;
@@ -28,12 +26,7 @@ export class SceneManager {
     this.initScene();
     this.initRenderer();
     this.initLights();
-
-    // Start downloading asphalt textures immediately
-    this.texturesReady = this.initRoad();
-
-    // Generate environment while textures are downloading
-    this.initEnvironment();
+    this.initRoad();
   }
 
   // ==================================================
@@ -85,7 +78,9 @@ export class SceneManager {
   // ENVIRONMENT
   // ==================================================
 
-  private initEnvironment(): void {
+  initializeEnvironment(): void {
+    if (this.destroyed || this.environmentTarget) return;
+
     const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
 
     const environment = new RoomEnvironment();
@@ -96,6 +91,8 @@ export class SceneManager {
       this.scene.environment = this.environmentTarget.texture;
 
       this.scene.environmentIntensity = 1.5;
+    } catch (error) {
+      console.error('Unable to initialize environment:', error);
     } finally {
       environment.dispose();
 
@@ -150,7 +147,7 @@ export class SceneManager {
   // ROAD
   // ==================================================
 
-  private async initRoad(): Promise<void> {
+  private initRoad(): void {
     const geometry = new THREE.PlaneGeometry(500, 500);
 
     const material = new THREE.MeshStandardMaterial({
@@ -169,100 +166,85 @@ export class SceneManager {
 
     this.road.receiveShadow = true;
 
-    // Display the base road immediately
     this.scene.add(this.road);
 
-    const textureLoader = new THREE.TextureLoader();
+    // Start loading textures without blocking initialization
 
-    const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-
-    // Download all asphalt textures concurrently
-
-    const [colorMap, normalMap, roughnessMap] = await Promise.all([
-      this.loadRoadTexture(textureLoader, 'textures/asphalt/color.jpg', 'map', anisotropy),
-
-      this.loadRoadTexture(textureLoader, 'textures/asphalt/normal.jpg', 'normalMap', anisotropy),
-
-      this.loadRoadTexture(
-        textureLoader,
-        'textures/asphalt/roughness.jpg',
-        'roughnessMap',
-        anisotropy,
-      ),
-    ]);
-
-    // Release textures if the scene was destroyed during loading
-
-    if (this.destroyed) {
-      colorMap?.dispose();
-      normalMap?.dispose();
-      roughnessMap?.dispose();
-
-      return;
-    }
-
-    // Apply all textures together
-
-    material.map = colorMap;
-
-    material.normalMap = normalMap;
-
-    material.roughnessMap = roughnessMap;
-
-    // Update the material only once
-
-    material.needsUpdate = true;
+    this.loadRoadTextures();
   }
 
   // ==================================================
-  // TEXTURE LOADING
+  // ROAD TEXTURES
   // ==================================================
 
-  private async loadRoadTexture(
+  private loadRoadTextures(): void {
+    const loader = new THREE.TextureLoader();
+
+    const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+
+    // Primary texture
+
+    this.loadRoadTexture(loader, 'textures/asphalt/color.jpg', 'map', anisotropy);
+
+    // Secondary textures
+
+    this.loadRoadTexture(loader, 'textures/asphalt/normal.jpg', 'normalMap', anisotropy);
+
+    this.loadRoadTexture(loader, 'textures/asphalt/roughness.jpg', 'roughnessMap', anisotropy);
+  }
+
+  private loadRoadTexture(
     loader: THREE.TextureLoader,
     path: string,
     type: RoadTextureType,
     anisotropy: number,
-  ): Promise<THREE.Texture | null> {
-    let texture: THREE.Texture | null = null;
+  ): void {
+    loader.load(
+      path,
 
-    try {
-      texture = await loader.loadAsync(path);
+      (texture) => {
+        if (this.destroyed) {
+          texture.dispose();
 
-      if (this.destroyed) {
-        texture.dispose();
+          return;
+        }
 
-        return null;
-      }
+        texture.wrapS = THREE.RepeatWrapping;
 
-      texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
 
-      texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(100, 100);
 
-      texture.repeat.set(100, 100);
+        texture.anisotropy = anisotropy;
 
-      texture.anisotropy = anisotropy;
+        if (type === 'map') {
+          texture.colorSpace = THREE.SRGBColorSpace;
+        }
 
-      if (type === 'map') {
-        texture.colorSpace = THREE.SRGBColorSpace;
-      }
+        texture.needsUpdate = true;
 
-      texture.needsUpdate = true;
+        // Apply the texture as soon as it becomes available
 
-      // Let Three.js upload the texture during rendering
+        const material = this.road.material;
 
-      return texture;
-    } catch (error) {
-      texture?.dispose();
+        material[type]?.dispose();
 
-      if (!this.destroyed) {
+        material[type] = texture;
+
+        material.needsUpdate = true;
+      },
+
+      undefined,
+
+      (error) => {
+        if (this.destroyed) return;
+
         console.error(`Unable to load texture: ${path}`, error);
-      }
 
-      // Keep the base road material if a texture fails
-
-      return null;
-    }
+        // Keep the existing road material
+        // without blocking the vehicle
+      },
+    );
   }
 
   // ==================================================
