@@ -16,7 +16,6 @@ import { CarConfigService } from '../../services/car-config-service';
 import { VehicleService } from '../../../../core/services/vehicle-service';
 
 import { CarConfiguration } from '../../../../core/models/car-configuration';
-
 import { Vehicle } from '../../../../core/models/vehicle-model';
 
 import { UnderglowLighting } from '../../three/underglow-lighting';
@@ -60,15 +59,21 @@ export class CarViewer implements AfterViewInit, OnDestroy {
   // ==================================================
 
   private sceneManager!: SceneManager;
+
   private cameraController!: CameraController;
+
   private readonly loader = new VehicleLoader();
+
   private car: THREE.Group | null = null;
+
   private get scene(): THREE.Scene {
     return this.sceneManager.scene;
   }
+
   private get renderer(): THREE.WebGLRenderer {
     return this.sceneManager.renderer;
   }
+
   private get camera(): THREE.PerspectiveCamera {
     return this.cameraController.camera;
   }
@@ -110,6 +115,8 @@ export class CarViewer implements AfterViewInit, OnDestroy {
   readonly loadingProgress = signal(0);
 
   readonly loadingError = signal<string | null>(null);
+
+  private loadRequestId = 0;
 
   private destroyed = false;
 
@@ -159,7 +166,9 @@ export class CarViewer implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.sceneManager = new SceneManager(this.container.nativeElement);
+
     this.sceneManager.initialize();
+
     this.cameraController = new CameraController(
       this.container.nativeElement,
       this.renderer,
@@ -168,7 +177,9 @@ export class CarViewer implements AfterViewInit, OnDestroy {
       () => this.bottomElement(),
       () => this.panelOpen(),
     );
+
     this.cameraController.initialize();
+
     this.initUnderglow();
 
     this.animate();
@@ -193,6 +204,13 @@ export class CarViewer implements AfterViewInit, OnDestroy {
   private loadCar(vehicle: Vehicle): void {
     if (this.destroyed) return;
 
+    const requestId = ++this.loadRequestId;
+
+    const isCurrentRequest = (): boolean =>
+      !this.destroyed &&
+      requestId === this.loadRequestId &&
+      this.vehicleService.selectedVehicle().id === vehicle.id;
+
     this.isLoading.set(true);
 
     this.loadingProgress.set(0);
@@ -204,54 +222,15 @@ export class CarViewer implements AfterViewInit, OnDestroy {
     this.loader.load(
       vehicle.modelPath,
 
-      () => !this.destroyed && this.vehicleService.selectedVehicle().id === vehicle.id,
+      isCurrentRequest,
+
       (model) => {
-        this.car = model;
+        // Wait for the environment before displaying
+        // the loaded vehicle
 
-        // Normalize vehicle dimensions
+        this.loadingProgress.set(99);
 
-        this.loader.normalizeCar(this.car);
-
-        // Fix original material issues
-
-        VehicleMaterialFixes.fixVehicleMaterials(this.car, vehicle);
-
-        // Add vehicle to scene
-
-        this.scene.add(this.car);
-
-        this.cameraController.measureVehicle(this.car);
-
-        // Separate Porsche windshield
-        // from rear lights
-
-        VehicleMaterialFixes.separatePorscheRearKit(this.car, vehicle);
-
-        // Find customizable materials
-
-        this.paint.initialize(this.car, vehicle);
-
-        this.wheels.initialize(this.car, vehicle);
-
-        this.windows.initialize(this.car, vehicle);
-
-        // Initialize dynamic decals
-
-        this.decals = new Decals();
-
-        this.decals.initialize(this.car, this.paint.materials);
-
-        // Adapt underglow to vehicle dimensions
-
-        this.underglow?.fitToVehicle(this.car);
-
-        // Restore vehicle configuration
-
-        this.applyConfiguration(this.configService.configuration());
-
-        this.loadingProgress.set(100);
-
-        this.isLoading.set(false);
+        void this.prepareVehicle(model, vehicle, isCurrentRequest);
       },
 
       // Progress
@@ -267,15 +246,101 @@ export class CarViewer implements AfterViewInit, OnDestroy {
       // Error
 
       (error) => {
-        this.underglow?.hide();
-
-        this.isLoading.set(false);
-
-        this.loadingError.set(`Unable to load ${vehicle.brand} ${vehicle.name}.`);
-
-        console.error('Vehicle loading error:', error);
+        this.handleLoadingError(vehicle, error);
       },
     );
+  }
+
+  // ==================================================
+  // VEHICLE PREPARATION
+  // ==================================================
+
+  private async prepareVehicle(
+    model: THREE.Group,
+    vehicle: Vehicle,
+    isCurrentRequest: () => boolean,
+  ): Promise<void> {
+    // Wait until all asphalt textures have completed
+
+    await this.sceneManager.texturesReady;
+
+    // Dispose obsolete models if the selected vehicle
+    // has changed while waiting for the textures
+
+    if (!isCurrentRequest()) {
+      ResourceDisposal.disposeObject(model);
+
+      return;
+    }
+
+    try {
+      this.car = model;
+
+      // Normalize vehicle dimensions
+
+      this.loader.normalizeCar(this.car);
+
+      // Fix original material issues
+
+      VehicleMaterialFixes.fixVehicleMaterials(this.car, vehicle);
+
+      // Add vehicle to scene
+
+      this.scene.add(this.car);
+
+      this.cameraController.measureVehicle(this.car);
+
+      // Separate Porsche windshield from rear lights
+
+      VehicleMaterialFixes.separatePorscheRearKit(this.car, vehicle);
+
+      // Find customizable materials
+
+      this.paint.initialize(this.car, vehicle);
+
+      this.wheels.initialize(this.car, vehicle);
+
+      this.windows.initialize(this.car, vehicle);
+
+      // Initialize dynamic decals
+
+      this.decals = new Decals();
+
+      this.decals.initialize(this.car, this.paint.materials);
+
+      // Adapt underglow to vehicle dimensions
+
+      this.underglow?.fitToVehicle(this.car);
+
+      // Restore vehicle configuration
+
+      this.applyConfiguration(this.configService.configuration());
+
+      // Render the complete scene before
+      // dismissing the loading indicator
+
+      this.renderer.render(this.scene, this.camera);
+
+      this.loadingProgress.set(100);
+
+      this.isLoading.set(false);
+    } catch (error) {
+      this.removeCurrentCar();
+
+      this.handleLoadingError(vehicle, error);
+    }
+  }
+
+  private handleLoadingError(vehicle: Vehicle, error: unknown): void {
+    if (this.destroyed) return;
+
+    this.underglow?.hide();
+
+    this.loadingError.set(`Unable to load ${vehicle.brand} ${vehicle.name}.`);
+
+    this.isLoading.set(false);
+
+    console.error('Vehicle loading error:', error);
   }
 
   // ==================================================
@@ -300,8 +365,9 @@ export class CarViewer implements AfterViewInit, OnDestroy {
       this.loadingError() ||
       this.isCapturing() ||
       !this.car
-    )
+    ) {
       return;
+    }
 
     // Reset previous screenshot feedback
 
@@ -312,11 +378,8 @@ export class CarViewer implements AfterViewInit, OnDestroy {
     try {
       await PhotoCapture.capture(
         this.renderer,
-
         this.scene,
-
         this.camera,
-
         this.vehicleService.selectedVehicle(),
       );
 
@@ -469,11 +532,7 @@ export class CarViewer implements AfterViewInit, OnDestroy {
 
       this.cameraController.update(delta);
 
-      this.renderer.render(
-        this.scene,
-
-        this.camera,
-      );
+      this.renderer.render(this.scene, this.camera);
     });
   }
 
@@ -484,13 +543,22 @@ export class CarViewer implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
 
+    this.loadRequestId++;
+
     this.loader.cancel();
+
     this.clearCaptureFeedback();
+
     this.sceneManager?.renderer?.setAnimationLoop(null);
+
     this.cameraController?.dispose();
+
     this.removeCurrentCar();
+
     this.underglow?.dispose();
+
     this.underglow = null;
+
     this.sceneManager?.dispose();
   }
 }

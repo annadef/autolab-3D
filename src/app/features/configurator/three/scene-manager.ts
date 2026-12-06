@@ -5,9 +5,15 @@ import { ResourceDisposal } from './resource-disposal';
 export class SceneManager {
   scene!: THREE.Scene;
   renderer!: THREE.WebGLRenderer;
+
+  texturesReady: Promise<void> = Promise.resolve();
+
   private road!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
+
   private sun!: THREE.DirectionalLight;
+
   private environmentTarget: THREE.WebGLRenderTarget | null = null;
+
   private destroyed = false;
 
   constructor(private readonly element: HTMLElement) {}
@@ -17,7 +23,8 @@ export class SceneManager {
     this.initRenderer();
     this.initEnvironment();
     this.initLights();
-    this.initRoad();
+
+    this.texturesReady = this.initRoad();
   }
 
   private initScene(): void {
@@ -91,15 +98,10 @@ export class SceneManager {
     this.sun.shadow.mapSize.set(2048, 2048);
 
     this.sun.shadow.camera.left = -6;
-
     this.sun.shadow.camera.right = 6;
-
     this.sun.shadow.camera.top = 6;
-
     this.sun.shadow.camera.bottom = -6;
-
     this.sun.shadow.camera.near = 0.5;
-
     this.sun.shadow.camera.far = 30;
 
     this.sun.shadow.bias = -0.0001;
@@ -119,18 +121,14 @@ export class SceneManager {
     this.scene.add(fillLight);
   }
 
-  private initRoad(): void {
+  private async initRoad(): Promise<void> {
     const geometry = new THREE.PlaneGeometry(500, 500);
 
     const material = new THREE.MeshStandardMaterial({
       color: '#858580',
-
       roughness: 0.95,
-
       metalness: 0,
-
       normalScale: new THREE.Vector2(0.25, 0.25),
-
       envMapIntensity: 0.3,
     });
 
@@ -148,65 +146,80 @@ export class SceneManager {
 
     const textureLoader = new THREE.TextureLoader();
 
-    const loadTexture = (
+    const loadTexture = async (
       path: string,
-
       type: 'map' | 'normalMap' | 'roughnessMap',
-    ): void => {
-      textureLoader.load(
-        path,
+    ): Promise<void> => {
+      try {
+        const texture = await textureLoader.loadAsync(path);
 
-        (texture) => {
-          if (this.destroyed) {
-            texture.dispose();
+        if (this.destroyed) {
+          texture.dispose();
 
-            return;
-          }
+          return;
+        }
 
-          texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapS = THREE.RepeatWrapping;
 
-          texture.wrapT = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
 
-          texture.repeat.set(100, 100);
+        texture.repeat.set(100, 100);
 
-          texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+        texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
 
-          if (type === 'map') {
-            texture.colorSpace = THREE.SRGBColorSpace;
-          }
+        if (type === 'map') {
+          texture.colorSpace = THREE.SRGBColorSpace;
+        }
 
-          material[type] = texture;
-
-          material.needsUpdate = true;
-        },
-
-        undefined,
-
-        (error) => {
+        material[type] = texture;
+      } catch (error) {
+        if (!this.destroyed) {
           console.error(`Unable to load texture: ${path}`, error);
-        },
-      );
+        }
+      }
     };
 
-    loadTexture('textures/asphalt/color.jpg', 'map');
+    // Load all asphalt textures in parallel
 
-    loadTexture('textures/asphalt/normal.jpg', 'normalMap');
+    await Promise.allSettled([
+      loadTexture('textures/asphalt/color.jpg', 'map'),
 
-    loadTexture('textures/asphalt/roughness.jpg', 'roughnessMap');
+      loadTexture('textures/asphalt/normal.jpg', 'normalMap'),
+
+      loadTexture('textures/asphalt/roughness.jpg', 'roughnessMap'),
+    ]);
+
+    if (this.destroyed) return;
+
+    // Update the road material once all textures
+    // have completed loading
+
+    material.needsUpdate = true;
   }
 
   dispose(): void {
     this.destroyed = true;
+
     if (this.road) {
       this.scene.remove(this.road);
+
       ResourceDisposal.disposeObject(this.road);
     }
+
     this.sun?.shadow.dispose();
-    if (this.scene) this.scene.environment = null;
+
+    if (this.scene) {
+      this.scene.environment = null;
+    }
+
     this.environmentTarget?.dispose();
+
     this.environmentTarget = null;
+
     this.scene?.clear();
+
     this.renderer?.dispose();
+
     this.renderer?.domElement.remove();
   }
 }
