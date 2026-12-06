@@ -222,7 +222,7 @@ export class CarViewer implements AfterViewInit, OnDestroy {
 
       // Generate reflections outside the initial setup
 
-      this.scheduleEnvironmentInitialization();
+      // this.scheduleEnvironmentInitialization();
     } catch (error) {
       if (this.destroyed) return;
 
